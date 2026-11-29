@@ -64,6 +64,21 @@ public enum OneDeviceBaseline {
             self.byDevice = byDevice
         }
 
+        /// The newest value to show from `morning` back `nightsBack` nights
+        /// (`night(_:)` for each), with the morning it belongs to: last
+        /// night's reading can arrive hours after waking (the watch syncs it
+        /// late, or the night was missed), and a blank tile then read as
+        /// "no data" while Health had the night before.
+        public func latestNight(onOrBefore morning: Date, nightsBack: Int, calendar: Calendar = .current)
+            -> (value: Double, device: BaselineDevice, morning: Date)? {
+            let start = calendar.startOfDay(for: morning)
+            for back in 0...max(0, nightsBack) {
+                guard let day = calendar.date(byAdding: .day, value: -back, to: start) else { continue }
+                if let found = night(day, calendar: calendar) { return (found.value, found.device, day) }
+            }
+            return nil
+        }
+
         /// One morning's value to show: the baseline device's, else the other
         /// device's that night (a ring that hasn't synced yet, a watch left
         /// on the charger), with the device it came from.

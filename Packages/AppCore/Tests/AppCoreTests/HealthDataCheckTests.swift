@@ -143,6 +143,17 @@ struct BreathingRateNightTests {
         #expect(chained.count == 2)
     }
 
+    @Test func lastNightNotInYetShowsTheNightBefore() {
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
+        let choice = OneDeviceBaseline.choose(ring: [:], watch: [yesterday: 14.8], latest: today, calendar: calendar)
+        #expect(choice.night(today, calendar: calendar) == nil)
+        let shown = choice.latestNight(onOrBefore: today, nightsBack: 3, calendar: calendar)
+        #expect(shown?.value == 14.8)
+        #expect(shown?.morning == yesterday)
+        // Older than the limit: nothing.
+        #expect(choice.latestNight(onOrBefore: calendar.date(byAdding: .day, value: 5, to: today)!, nightsBack: 3, calendar: calendar) == nil)
+    }
+
     @Test func theBaselineDeviceWinsWhenItHasTheNight() {
         var ring: [Date: Double] = [:]
         for offset in 0...20 { ring[calendar.date(byAdding: .day, value: -offset, to: today)!] = 15 }

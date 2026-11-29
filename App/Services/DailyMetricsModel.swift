@@ -40,6 +40,12 @@ final class DailyMetricsModel {
     // app's sleeping heart rate once there are enough nights, else HealthKit's.
     private(set) var restingHeartRateSource: RestingHeartRateSource = .healthKit
     private(set) var respiratoryRate: Double?
+    /// The newest breathing rate within `breathingRateNightsBack` nights and the
+    /// morning it's filed under, for the Today tile when last night's isn't in
+    /// yet. `respiratoryRate` stays last night's only (the illness signs use it).
+    private(set) var respiratoryRateShown: DatedValue?
+    /// Nights back the Today tile looks for a breathing rate (app's choice).
+    static let breathingRateNightsBack = 3
     private(set) var yesterdayStrain: Double?
     /// Strain on the day before the night `recovery` is from: yesterday's, or
     /// the day before that while the score is still yesterday's (`recoveryIsFromYesterday`).
@@ -889,7 +895,10 @@ final class DailyMetricsModel {
             // was off, was shown undated as last night's and could raise an illness sign.
             // The baseline's device first; else the other device's reading that
             // night (a ring not synced yet, a watch on the charger), for showing only.
-            respiratoryRate = await respiratory.night(scoredDay, calendar: calendar)?.value
+            let breathing = await respiratory
+            respiratoryRate = breathing.night(scoredDay, calendar: calendar)?.value
+            respiratoryRateShown = breathing.latestNight(onOrBefore: scoredDay, nightsBack: Self.breathingRateNightsBack, calendar: calendar)
+                .map { DatedValue(date: $0.morning, value: $0.value) }
             let device = try? await deviceEnergy
             deviceRestingToday = device?.resting
             deviceActiveToday = device?.active

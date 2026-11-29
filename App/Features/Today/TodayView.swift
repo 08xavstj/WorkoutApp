@@ -889,7 +889,7 @@ private struct HealthMonitor: View {
                 opens(heartRateStatID) { rhrTile }
                 hrvTileButton
                 // Not wrapped while it shows "Why?", so the two taps don't clash (as HRV).
-                if metrics.respiratoryRate == nil {
+                if metrics.respiratoryRateShown == nil {
                     respiratoryTile
                 } else {
                     opens("respiration") { respiratoryTile }
@@ -1052,10 +1052,14 @@ private struct HealthMonitor: View {
     }
 
     private var respiratoryTile: some View {
-        let rate = metrics.respiratoryRate
+        // Last night's, else the newest of the last few nights, named by its night:
+        // the watch can sync last night's hours after waking (`respiratoryRateShown`).
+        let shown = metrics.respiratoryRateShown
+        let rate = shown?.value
         let normal = rate.map { (12...20).contains($0) } ?? true
+        let olderNight = metrics.respiratoryRate == nil ? shown?.date : nil
         return MetricTile(
-            title: "Breathing rate" + nightSuffix,
+            title: "Breathing rate" + (olderNight.map { ", " + Self.nightName(morning: $0) } ?? nightSuffix),
             value: rate.map { $0.formatted(.number.precision(.fractionLength(1))) },
             unit: "/min",
             spokenUnit: "breaths per minute",
@@ -1069,10 +1073,16 @@ private struct HealthMonitor: View {
             gauge: rate.map { min(1, max(0, ($0 - 8) / 16)) },
             color: Theme.oxygen,
             lightColor: Theme.oxygenLight,
-            // No reading for the night: Health may hold one Tensile can't read (access off).
+            // No reading for several nights: Health may hold one Tensile can't read (access off).
             actionTitle: rate == nil ? "Why?" : nil,
             onAction: { detail = .dataCheck }
         )
+    }
+
+    /// "Thu night" for the night before `morning` (readings are filed under the morning).
+    static func nightName(morning: Date, calendar: Calendar = .current) -> String {
+        let night = calendar.date(byAdding: .day, value: -1, to: morning) ?? morning
+        return night.formatted(.dateTime.weekday(.abbreviated)) + " night"
     }
 
     /// Last night, against your sleep need (Settings), the same numbers the
