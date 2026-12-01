@@ -38,12 +38,12 @@ Findings:
 
 ## After (balanced style)
 
-| Muscle | 45 min | 60 min | 75 min |
-|---|---|---|---|
-| Biceps | 17 | 18 | 22 |
-| Triceps | **14.5** | 18 | 21 |
-| Forearms | 1.5 | **7.5** | **9.5** |
-| Chest | 10 | 12 | 14 |
-| Lats | 10.5 | 12 | 14 |
+| Muscle | 45 min | 60 min |
+|---|---|---|
+| Biceps | 17 | 18 |
+| Triceps | **14.5** | 18 |
+| Forearms | 1.5 | **7.5** |
+| Chest | 10 | 12 |
+| Lats | 10.5 | 12 |
 
 The other muscles are within a set of the table above. Tests: `ArmWorkTests`.
