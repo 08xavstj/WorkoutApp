@@ -304,7 +304,7 @@ public enum TrainingDayPlanner {
         }
 
         guard let slot else {
-            if let next {
+            if next != nil {
                 let lead = week.moveNote.map { "Rest day. \($0)" } ?? "Rest day."
                 return Guidance(
                     kind: .rest, strainRange: restDayRange, title: "Rest day",

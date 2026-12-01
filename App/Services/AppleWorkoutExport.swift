@@ -1,7 +1,7 @@
 import Foundation
 import HealthKit
-// WorkoutKit types (WorkoutScheduler.AuthorizationState, ScheduledWorkoutPlan) aren't marked Sendable yet;
-// the scheduler is an actor, so reading them from the main actor needs this.
+// WorkoutKit types (WorkoutScheduler.AuthorizationState, ScheduledWorkoutPlan) aren't marked Sendable yet.
+// Everything here is nonisolated and `add` runs off the main actor, so they never cross into it.
 @preconcurrency import WorkoutKit
 import AppCore
 
@@ -18,7 +18,7 @@ import AppCore
 /// WorkoutKit overview and sample, read 18 Nov 2026). The finished workout
 /// comes back through Apple Health like any other, and the plan's done check
 /// matches it by type and day (`StructuredWorkout.Activity.healthName`).
-enum AppleWorkoutExport {
+nonisolated enum AppleWorkoutExport {
     enum Outcome: Equatable {
         case added(String)
         case failed(String)
@@ -84,6 +84,7 @@ enum AppleWorkoutExport {
     /// already scheduled within `window` (`StructuredWorkout.replaceWindow`:
     /// the week in a flexible week, else the day), and schedules it at `date`.
     /// A time that has passed is refused.
+    @concurrent
     static func add(_ workout: StructuredWorkout, at date: Date, replacing window: DateInterval,
                     calendar: Calendar = .current) async -> Outcome {
         guard date > .now else {

@@ -34,7 +34,7 @@ struct MoodRow: View {
 
     private var verdict: MetricVerdict? {
         let days = MoodHistory.dailyValence(recent).count
-        guard days > 0, let average else { return MetricVerdict("Log a mood in a check-in") }
+        guard days > 0, average != nil else { return MetricVerdict("Log a mood in a check-in") }
         // The value is the 14-day average (`recent`), so the chip names the window.
         return MetricVerdict("Last 14 days")
     }

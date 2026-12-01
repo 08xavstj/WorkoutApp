@@ -126,7 +126,7 @@ struct FittedPage<Content: View>: View {
                     #if DEBUG
                     .overlay(alignment: .center) {
                         if UserDefaults.standard.bool(forKey: "demoFitDebug") {
-                            Text("fit \(fit) c \(Int(contentHeight)) a \(Int(space?.height ?? -1))")
+                            Text(verbatim: "fit \(fit) c \(Int(contentHeight)) a \(Int(space?.height ?? -1))")
                                 .font(.system(size: 11))
                                 .foregroundStyle(.black)
                                 .background(.yellow)

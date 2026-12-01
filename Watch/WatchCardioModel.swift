@@ -262,7 +262,7 @@ final class WatchCardioModel: NSObject {
             // An interval session also says which one, for the phone's bout table (`IntervalBouts`).
             var metadata: [String: Any] = [Self.metadataKey: activity.rawValue]
             if let interval { metadata[IntervalSession.metadataKey] = interval.id }
-            builder.addMetadata(metadata) { _, _ in }
+            try? await builder.addMetadata(metadata)
             resetLiveValues()
             // Auto laps every 1 km (1 mi) where the activity has a distance (`LapTracker`).
             laps = LapTracker(start: start, autoLapMeters: activity.movement == .stationary
@@ -654,8 +654,8 @@ final class WatchCardioModel: NSObject {
         // A lap still running at the end is saved as the last one (if it has any time).
         if hasLaps, activity.movement != .stationary, laps.currentLap(at: end).meters >= LapTracker.minimumMetersForPace,
            let lap = laps.markLap(at: end) {
-            builder.addWorkoutEvents([HKWorkoutEvent(type: lap.isAuto ? .lap : .segment,
-                                                     dateInterval: DateInterval(start: lap.start, end: lap.end), metadata: nil)]) { _, _ in }
+            try? await builder.addWorkoutEvents([HKWorkoutEvent(type: lap.isAuto ? .lap : .segment,
+                                                                dateInterval: DateInterval(start: lap.start, end: lap.end), metadata: nil)])
         }
         workoutSession.end()
         var saved = false

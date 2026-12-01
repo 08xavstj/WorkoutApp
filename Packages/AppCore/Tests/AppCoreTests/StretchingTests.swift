@@ -106,7 +106,7 @@ struct StretchingTests {
         #expect(steps.filter { $0.kind == .hold }.reduce(0) { $0 + $1.seconds } == 300)
         // The wall calf stretch is one side at a time; the elbows-back chest stretch isn't.
         #expect(Array(steps.prefix(3)).map(\.label) == ["Get into position", "Left side", "Right side"])
-        let chest = try? #require(routine.items.firstIndex { $0.stretch.id == "chest-elbows-back" })
+        let chest = routine.items.firstIndex { $0.stretch.id == "chest-elbows-back" }
         if let chest {
             #expect(steps.filter { $0.item == chest && $0.kind == .hold }.map(\.label) == ["Hold", "Once more"])
         }

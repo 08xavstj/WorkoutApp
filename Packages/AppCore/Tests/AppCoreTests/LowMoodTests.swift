@@ -286,13 +286,16 @@ struct LowMoodTests {
 
     @Test func onlyAMessageThatSaysTheSentenceCountsAsRaised() throws {
         // The offer alone doesn't use up the week; offer plus sentence does.
-        #expect(!CoachCheckIns.raisesLowMood(try #require(CoachCheckIns.morning(restDay(week)))))
+        let offerOnly = try #require(CoachCheckIns.morning(restDay(week)))
+        #expect(!CoachCheckIns.raisesLowMood(offerOnly))
         var f = restDay(fortnight)
         f.lowMoodRaiseDue = true
-        #expect(CoachCheckIns.raisesLowMood(try #require(CoachCheckIns.morning(f))))
+        let withSentence = try #require(CoachCheckIns.morning(f))
+        #expect(CoachCheckIns.raisesLowMood(withSentence))
         // Illness keeps it out, so it isn't counted.
         f.illnessFlagged = true
-        #expect(!CoachCheckIns.raisesLowMood(try #require(CoachCheckIns.morning(f))))
+        let whileIll = try #require(CoachCheckIns.morning(f))
+        #expect(!CoachCheckIns.raisesLowMood(whileIll))
     }
 
     // MARK: A realistic month
