@@ -155,6 +155,16 @@ struct CardioPlannerTests {
         #expect(EasyCardio.Kind.inclineWalk.workoutNames.contains("Walk"))
     }
 
+    @Test func anyAerobicWorkoutTicksTheSession() {
+        let workouts = [
+            CardioPlanner.Workout(name: "Disc sports", start: monday.addingTimeInterval(86_400 + 3600), minutes: 55, kind: .sport),    // Tue frisbee
+            CardioPlanner.Workout(name: "Yoga", start: monday.addingTimeInterval(3 * 86_400), minutes: 45, kind: .other),              // Thu: not aerobic
+            CardioPlanner.Workout(name: "Squash", start: monday.addingTimeInterval(4 * 86_400), minutes: 10, kind: .sport),            // too short
+        ]
+        let days = CardioPlanner.doneDays(kind: .bike, workouts: workouts, weekStart: monday, calendar: calendar)
+        #expect(days == [calendar.startOfDay(for: monday.addingTimeInterval(86_400))])
+    }
+
     @Test func todaysRow() throws {
         let fixed = [CardioPlanner.Slot(index: 0, weekday: 4, kind: .bike, minutes: 30)]
         let wednesday = try #require(CardioPlanner.today(slots: fixed, doneSlots: [], doneToday: false, weekday: 4, goals: muscle,

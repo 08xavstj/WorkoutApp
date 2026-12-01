@@ -25,6 +25,8 @@ final class DailyMetricsModel {
         var noHeartRate = false
         /// The Apple Health workout, for its summary page (`CardioWorkoutDetailView`); nil for logged gym sessions.
         var workoutUUID: UUID? = nil
+        /// What kind of workout (nil for logged lifts), for the plan's cardio ticks.
+        var kind: ActivityKind? = nil
         /// Symbol for the row (the activity's own, for Tensile's cardio).
         var systemImage: String? = nil
     }
@@ -1147,7 +1149,8 @@ final class DailyMetricsModel {
                 strainAdded: contribution(load), isStrength: workout.isStrength,
                 minutes: workout.minutes, noHeartRate: noHeartRate,
                 workoutUUID: workout.isStrength ? nil : workout.uuid,
-                systemImage: workout.tensileActivity?.systemImage
+                systemImage: workout.tensileActivity?.systemImage,
+                kind: workout.kind
             ))
         }
         return items.sorted { $0.start < $1.start }

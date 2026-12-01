@@ -536,7 +536,7 @@ final class WeeklyPlanStore {
     static func cardioWorkouts(muscles: MuscleModel, metrics: DailyMetricsModel) -> [CardioPlanner.Workout] {
         let today = metrics.activities
             .filter { !$0.isStrength }
-            .map { CardioPlanner.Workout(name: $0.name, start: $0.start, minutes: $0.minutes) }
+            .map { CardioPlanner.Workout(name: $0.name, start: $0.start, minutes: $0.minutes, kind: $0.kind) }
         return muscles.recentCardio + today
     }
 

@@ -158,12 +158,30 @@ public enum CardioPlanner {
         public var name: String
         public var start: Date
         public var minutes: Int
+        /// What kind of activity it was (`ActivityKind`), when known.
+        public var kind: ActivityKind?
 
-        public init(name: String, start: Date, minutes: Int) {
+        public init(name: String, start: Date, minutes: Int, kind: ActivityKind? = nil) {
             self.name = name
             self.start = start
             self.minutes = minutes
+            self.kind = kind
         }
+
+        /// Aerobic work that counts as an easy session done: the planned kind
+        /// (`EasyCardio.Kind.workoutNames`), or any run, walk, ride, swim, other
+        /// cardio, sport or snow sport. The sessions are there for aerobic
+        /// minutes (WHO, Bull et al. 2020) and cardio fitness (Lang et al. 2024),
+        /// and WHO counts any mode, vigorous minutes double; the bike is only
+        /// the suggestion for what to do next (Lundberg 2022). Lifting and
+        /// "other" (yoga, stretching) don't count.
+        public func counts(as planned: EasyCardio.Kind) -> Bool {
+            if planned.workoutNames.contains(name) { return true }
+            guard let kind else { return false }
+            return Self.aerobicKinds.contains(kind)
+        }
+
+        static let aerobicKinds: Set<ActivityKind> = [.run, .walk, .ride, .swim, .otherCardio, .sport, .snow]
     }
 
     /// The easy kind to suggest: the bike for muscle and strength goals
@@ -239,13 +257,13 @@ public enum CardioPlanner {
     /// The shortest workout that counts as the session done: the short version.
     public static let minimumDoneMinutes = EasyCardio.shortMinutes
 
-    /// Start-of-day dates with a finished workout of `kind` in the week from
-    /// `weekStart`, at least `minimumDoneMinutes` long.
+    /// Start-of-day dates with a finished aerobic workout (`Workout.counts(as:)`)
+    /// in the week from `weekStart`, at least `minimumDoneMinutes` long.
     public static func doneDays(kind: EasyCardio.Kind, workouts: [Workout], weekStart: Date,
                                 calendar: Calendar = .current) -> Set<Date> {
         let weekEnd = calendar.date(byAdding: .day, value: 7, to: weekStart) ?? weekStart
         return Set(workouts
-            .filter { kind.workoutNames.contains($0.name) && $0.minutes >= minimumDoneMinutes
+            .filter { $0.counts(as: kind) && $0.minutes >= minimumDoneMinutes
                 && $0.start >= weekStart && $0.start < weekEnd }
             .map { calendar.startOfDay(for: $0.start) })
     }

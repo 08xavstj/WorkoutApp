@@ -78,7 +78,7 @@ final class MuscleModel {
         var easyCardio: [CardioPlanner.Workout] = []
         if let health, let workouts = try? await health.externalWorkouts(from: cutoff, to: now) {
             for workout in workouts where !workout.isStrength {
-                easyCardio.append(CardioPlanner.Workout(name: workout.name, start: workout.start, minutes: workout.minutes))
+                easyCardio.append(CardioPlanner.Workout(name: workout.name, start: workout.start, minutes: workout.minutes, kind: workout.kind))
                 let kind: MuscleRecovery.Cardio.Kind? = switch workout.name {
                 case "Run": .run
                 case "Ride": .ride
