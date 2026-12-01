@@ -212,7 +212,7 @@ public enum WarmUpRoutine {
             case .singleLeg: self = .lunge
             case .horizontalPress, .inclinePress, .chestFly, .triceps: self = .horizontalPress
             case .verticalPress, .lateralRaise: self = .verticalPress
-            case .verticalPull, .horizontalRow, .rearDelt, .biceps, .hammerCurl: self = .pull
+            case .verticalPull, .horizontalRow, .rearDelt, .biceps, .hammerCurl, .forearms: self = .pull
             case .core: return nil
             }
         }

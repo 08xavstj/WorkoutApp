@@ -34,7 +34,7 @@ enum TrainerSuggestions {
         // Up to 75 min, so an easy day with a higher range still has a ride that reaches it.
         for minutes in [20, 30, 45, 60, 75] {
             options.append(StrainPlanner.Option(
-                id: "cardio-\(minutes)", kind: .cardio, title: "Easy ride",
+                id: "cardio-\(minutes)", kind: .cardio, title: "Easy cardio",
                 detail: "\(minutes) min · conversational pace", minutes: Double(minutes),
                 load: planner.cardioLoad(minutes: Double(minutes), reserveFraction: 0.65, profile: profile)
             ))

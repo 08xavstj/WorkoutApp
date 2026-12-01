@@ -29,6 +29,9 @@ final class DailyMetricsModel {
         var systemImage: String? = nil
         /// What kind of workout (nil for logged lifts), for the plan's cardio ticks.
         var kind: ActivityKind? = nil
+        /// A logged gym session's start, so its row opens the session's page
+        /// (sets, heart rate and zones: `WorkoutDetailView`); nil for Health workouts.
+        var sessionStart: Date? = nil
     }
 
     private(set) var strain: StrainCalculator.Result?
@@ -1121,7 +1124,8 @@ final class DailyMetricsModel {
                 start: session.start,
                 strainAdded: contribution(load),
                 isStrength: true,
-                minutes: minutes
+                minutes: minutes,
+                sessionStart: session.start
             ))
         }
         for workout in external {
@@ -1148,7 +1152,8 @@ final class DailyMetricsModel {
                 name: workout.name, detail: detail, start: workout.start,
                 strainAdded: contribution(load), isStrength: workout.isStrength,
                 minutes: workout.minutes, noHeartRate: noHeartRate,
-                workoutUUID: workout.isStrength ? nil : workout.uuid,
+                // Strength workouts from the watch open the same page: heart rate and zones.
+                workoutUUID: workout.uuid,
                 systemImage: workout.tensileActivity?.systemImage,
                 kind: workout.kind
             ))

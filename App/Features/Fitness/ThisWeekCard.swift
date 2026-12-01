@@ -378,7 +378,7 @@ private struct CardioSlotRow: View {
                 Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(isDone ? Theme.recoveryHigh : Theme.secondaryText)
-                Label("\(slot.kind.title) · \(slot.minutes) min", systemImage: slot.kind.systemImage)
+                Label("\(EasyCardio.Kind.planTitle) · \(slot.minutes) min", systemImage: "figure.mixed.cardio")
                     .font(.subheadline)
                     .foregroundStyle(Theme.primaryText)
                 Spacer(minLength: 8)
@@ -391,7 +391,7 @@ private struct CardioSlotRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(slot.kind.title), \(slot.minutes) minutes, \(day): \(status)")
+        .accessibilityLabel("\(EasyCardio.Kind.planTitle), \(slot.minutes) minutes, \(day): \(status)")
         .accessibilityHint("Shows the session")
         .accessibilityIdentifier("thisWeek.easyCardio.\(slot.index)")
         .sheet(isPresented: $showingSession) {
@@ -436,10 +436,12 @@ private struct EasyCardioSessionView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)
+            } header: {
+                Text("Suggested: \(slot.kind.suggestion)")
             } footer: {
-                if let line = CardioPlanner.bandLine(store.current?.cardio, goals: metrics.goals) {
-                    Text(line)
-                }
+                // Any aerobic workout ticks the session (`CardioPlanner.Workout.counts(as:)`).
+                Text("Any cardio or sport of \(CardioPlanner.minimumDoneMinutes) minutes or more counts: a run, a swim, squash, frisbee, skiing. "
+                     + (CardioPlanner.bandLine(store.current?.cardio, goals: metrics.goals) ?? ""))
             }
             if !isDone, let plan = store.current {
                 AppleWorkoutSection(target: AppleWorkoutTarget(
@@ -447,7 +449,7 @@ private struct EasyCardioSessionView: View {
                     weekday: slot.weekday, plan: plan))
             }
         }
-        .navigationTitle(slot.kind.title)
+        .navigationTitle(EasyCardio.Kind.planTitle)
         .navigationBarTitleDisplayMode(.inline)
     }
 

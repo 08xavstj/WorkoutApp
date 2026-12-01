@@ -42,7 +42,23 @@ public struct EasyCardio: Codable, Sendable, Equatable {
             }
         }
 
-        /// "Easy ride", for the plan.
+        /// What the plan calls the session: "Cardio", whatever the suggested
+        /// kind. Any run, ride, swim, sport or snow sport of 15+ minutes ticks
+        /// it (`CardioPlanner.Workout.counts(as:)`), so naming it after the
+        /// bike read as if only a ride counted (owner's feedback, Dec 2026).
+        public static let planTitle = "Cardio"
+
+        /// "an easy ride", for "Suggested: …" lines.
+        public var suggestion: String {
+            switch self {
+            case .bike: "an easy ride"
+            case .row: "an easy row"
+            case .inclineWalk: "an incline walk"
+            }
+        }
+
+        /// "Easy ride": the suggested session itself (its own page, and its
+        /// name in Apple's Workout app).
         public var title: String {
             switch self {
             case .bike: "Easy ride"
@@ -100,8 +116,8 @@ public struct EasyCardio: Codable, Sendable, Equatable {
     /// docs/research/behaviour-change.md rec. 7).
     public static let shortMinutes = 15
 
-    /// "Easy ride · 30 min".
-    public var title: String { "\(kind.title) · \(minutes) min" }
+    /// "Cardio · 30 min".
+    public var title: String { "\(Kind.planTitle) · \(minutes) min" }
 
     /// Easy sessions a new plan starts with, for every goal (evidence audit
     /// M2): cardiorespiratory fitness is the strongest fitness predictor of
@@ -287,7 +303,7 @@ public enum CardioPlanner {
     public struct Today: Sendable, Equatable {
         public var kind: EasyCardio.Kind
         public var minutes: Int
-        /// "Easy ride · 30 min".
+        /// "Cardio · 30 min".
         public var title: String
         public var detail: String
     }
@@ -330,11 +346,11 @@ public enum CardioPlanner {
             let detail = lowRecovery
                 ? "Recovery is low: keep it to \(minutes) easy minutes, or skip it"
                 : "\(slot.minutes) minutes would pass today's strain range: keep it to \(minutes) easy minutes"
-            return Today(kind: slot.kind, minutes: minutes, title: "\(slot.kind.title) · \(minutes) min", detail: detail)
+            return Today(kind: slot.kind, minutes: minutes, title: "\(EasyCardio.Kind.planTitle) · \(minutes) min", detail: detail)
         }
         let when = slot.weekday == nil ? "Any day this week. " : ""
-        return Today(kind: slot.kind, minutes: slot.minutes, title: "\(slot.kind.title) · \(slot.minutes) min",
-                     detail: "\(when)Easy pace: you could hold a conversation")
+        return Today(kind: slot.kind, minutes: slot.minutes, title: "\(EasyCardio.Kind.planTitle) · \(slot.minutes) min",
+                     detail: "\(when)Any cardio or sport counts. Suggested: \(slot.kind.suggestion), at a pace you could talk at")
     }
 
     /// Heart-rate reserve an easy zone 2 session is assumed to sit at

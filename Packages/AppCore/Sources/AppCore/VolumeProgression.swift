@@ -615,7 +615,7 @@ public enum VolumeProgression {
     /// the equipment can't meet only held the volume ramp ("missed sets") for
     /// good. Without a gym, the focus's own list.
     static func sessionSlots(focus: WorkoutFocus, minutes: Int, variant: Int, gym: GymProfile? = nil) -> [MovementSlot] {
-        let count = WorkoutPlanner.exerciseCount(minutes: minutes)
+        let count = WorkoutPlanner.exerciseCount(minutes: minutes, focus: focus)
         let long = minutes >= WorkoutPlanner.longSessionMinutes
         guard let gym else {
             var slots = Array(focus.slots(variant: variant).prefix(count))

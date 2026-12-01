@@ -259,7 +259,7 @@ private struct HeartRateSourcesSection: View {
                 }
             }
         } header: {
-            Text("Heart rate sources")
+            Text("Heart rate and zones")
         } footer: {
             // Only when no source has near minute-by-minute readings (a sparse or missing sync).
             if loaded, !hasPerMinuteSource {

@@ -80,7 +80,8 @@ struct WorkoutPlannerTests {
     @Test func picksExercisesTheGymCanDo() {
         let planner = WorkoutPlanner(gym: .homeDumbbells)
         let plan = planner.plan(focus: .push, minutes: 45, recovery: 80, history: [:])
-        #expect(plan.exercises.count == 5)
+        // Five, and the second triceps lift (`WorkoutFocus.armLiftBonus`).
+        #expect(plan.exercises.count == 6)
         #expect(plan.exercises.allSatisfy { $0.loadKind == nil || $0.loadKind == .dumbbell })
         #expect(plan.exercises.first?.exerciseID == "Dumbbell_Bench_Press")
     }

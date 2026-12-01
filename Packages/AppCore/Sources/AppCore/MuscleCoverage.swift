@@ -95,6 +95,7 @@ public enum MuscleCoverage {
         case .horizontalRow: (.middleBack, [.lats, .biceps])
         case .biceps: (.biceps, [])
         case .hammerCurl: (.biceps, [.forearms])
+        case .forearms: (.forearms, [])
         case .squat, .singleLeg: (.quadriceps, [.glutes])
         case .legExtension: (.quadriceps, [])
         case .hinge: (.hamstrings, [.glutes, .lowerBack])

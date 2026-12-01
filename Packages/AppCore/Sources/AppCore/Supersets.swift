@@ -26,6 +26,7 @@ public enum Supersets {
         case .rearDelt: ["rear delts", "upper back"]
         case .biceps: ["biceps"]
         case .hammerCurl: ["biceps", "forearms"]
+        case .forearms: ["forearms"]
         case .squat: ["quads", "glutes", "lower back"]
         case .hinge: ["hamstrings", "glutes", "lower back"]
         case .singleLeg: ["quads", "glutes"]

@@ -201,7 +201,7 @@ struct UpNextCard: View {
             liftedHeavyLowerToday: heavyLowerToday, strainRange: metrics.targetStrain
         ) else { return nil }
         return UpNextItem(id: "cardio", minutes: now, kind: .info(
-            icon: today.kind.systemImage, color: Theme.oxygen, title: today.title, detail: today.detail))
+            icon: "figure.mixed.cardio", color: Theme.oxygen, title: today.title, detail: today.detail))
     }
 
     /// A fixed week's queue (`AdaptiveWeek`): "Why the switch?" after a session

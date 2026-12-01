@@ -232,7 +232,8 @@ struct CardioWorkoutDetailView: View {
                 HeartRateChart(readings: detail.heartRate, start: detail.start, end: detail.end)
                     .frame(height: 140)
                 WorkoutZonesRow(minutes: heart.zoneMinutes, scheme: zones)
-                recoveryText(heart)
+                // Never after lifting: heart rate after a set falls differently (`HeartRateRecovery`).
+                if detail.kind != .lifting { recoveryText(heart) }
             }
             .card()
         } else {

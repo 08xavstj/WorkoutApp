@@ -10,6 +10,14 @@ public enum MovementSlot: String, Codable, Sendable, CaseIterable {
     /// Hip thrusts and glute bridges: the one movement with the glutes as the
     /// main muscle (added 2026-11; audit §12).
     case hipThrust
+    /// Direct forearm work: reverse curls (brachioradialis, wrist extensors)
+    /// and wrist curls (wrist flexors). Added 2026-12 at the owner's request.
+    /// Rows, pulldowns and deadlifts load the grip, but no planned lift had
+    /// the forearms as its main muscle (the PPLUL week gave them 0-2 sets as
+    /// a helper). No trial was found comparing forearm exercises, so the
+    /// choice and order are the app's; growth is specific to the muscles a
+    /// lift loads (ACSM position stand, Med Sci Sports Exerc 2009).
+    case forearms
 
     public var isCompound: Bool {
         switch self {
@@ -22,7 +30,7 @@ public enum MovementSlot: String, Codable, Sendable, CaseIterable {
     public var muscleGroup: MuscleGroup {
         switch self {
         case .horizontalPress, .inclinePress, .verticalPress, .chestFly, .lateralRaise, .triceps: .push
-        case .verticalPull, .horizontalRow, .rearDelt, .biceps, .hammerCurl: .pull
+        case .verticalPull, .horizontalRow, .rearDelt, .biceps, .hammerCurl, .forearms: .pull
         case .squat, .hinge, .singleLeg, .legCurl, .legExtension, .calves, .hipThrust: .legs
         case .core: .core
         }
@@ -48,6 +56,8 @@ public enum MovementSlot: String, Codable, Sendable, CaseIterable {
         case .hipThrust: .hinge
         case .biceps: .hammerCurl
         case .hammerCurl: .biceps
+        // A gym with nothing for wrist or reverse curls: hammer curls load the brachioradialis.
+        case .forearms: .hammerCurl
         default: nil
         }
     }
@@ -154,18 +164,37 @@ public enum WorkoutFocus: String, Codable, Sendable, CaseIterable, Identifiable 
         let b = variant % max(1, variantCount) == 1
         switch self {
         case .push: return [.horizontalPress, .verticalPress, .lateralRaise, .triceps, .inclinePress, .triceps]
-        case .pull: return [.verticalPull, .horizontalRow, .biceps, .rearDelt, .core, .hammerCurl]
+        // The hammer curl before the forearm lift: it works the biceps and the forearm together.
+        case .pull: return [.verticalPull, .horizontalRow, .biceps, .rearDelt, .core, .hammerCurl, .forearms]
         case .legs: return [.squat, .hinge, .legCurl, .legExtension, .calves, .singleLeg]
         case .upper:
             // A's fifth is the curl and B's the triceps extension, so 45-minute upper days share them out.
-            return b ? [.inclinePress, .verticalPull, .horizontalRow, .verticalPress, .triceps, .biceps]
-                     : [.horizontalPress, .horizontalRow, .verticalPull, .lateralRaise, .biceps, .triceps]
+            // Both arm lifts fit from 45 minutes and a forearm lift from 60 (`armLiftBonus`).
+            return b ? [.inclinePress, .verticalPull, .horizontalRow, .verticalPress, .triceps, .biceps, .forearms]
+                     : [.horizontalPress, .horizontalRow, .verticalPull, .lateralRaise, .biceps, .triceps, .forearms]
         case .lower: return [.squat, .hinge, .legCurl, .calves, .core, .legExtension]
         case .fullBody:
             // One press and one pull each; A's small lifts are calves and core, B's core and
             // side delts, so a week of full-body days reaches every muscle.
             return b ? [.hinge, .inclinePress, .horizontalRow, .singleLeg, .core, .lateralRaise]
                      : [.squat, .horizontalPress, .verticalPull, .hinge, .calves, .core]
+        }
+    }
+
+    /// One more small lift than `WorkoutPlanner.exerciseCount(minutes:)` on
+    /// push, pull and upper days over 30 minutes, so arms aren't what a
+    /// shorter session drops: a 45-minute push day keeps its second triceps
+    /// lift, pull its hammer curl, and upper both a curl and a triceps
+    /// extension (it used to alternate them week by week); from 60 minutes
+    /// pull and upper add the forearm lift. Curls and extensions are short
+    /// (single-joint, 60-90 s rests) and pair into supersets with no loss of
+    /// growth (Iversen et al., Sports Med 2021), which is how `fit` makes the
+    /// room; presses and rows alone leave the arms short (Brandão 2020,
+    /// Mannarino 2021, above). One lift, not two, is the app's choice.
+    public func armLiftBonus(minutes: Int) -> Int {
+        switch self {
+        case .push, .pull, .upper: minutes > 30 ? 1 : 0
+        case .legs, .lower, .fullBody: 0
         }
     }
 
@@ -317,6 +346,16 @@ public enum ExerciseCatalog {
             ex("Hammer_Curls", "Hammer Curl", .dumbbell),
             ex("Cable_Hammer_Curls_-_Rope_Attachment", "Cable Hammer Curl", .cable)
         ],
+        .forearms: [
+            // Reverse curl first: it trains the brachioradialis and wrist extensors together and
+            // needs no bench; a second forearm lift in a session is a wrist curl, for the flexors.
+            ex("Standing_Dumbbell_Reverse_Curl", "Dumbbell Reverse Curl", .dumbbell),
+            ex("Seated_Dumbbell_Palms-Up_Wrist_Curl", "Dumbbell Wrist Curl", .dumbbell),
+            // No barbell version: an empty 20 kg bar is more than most people can reverse curl
+            // (the planner simulation held a new lifter on the bar for 12 weeks).
+            ex("Reverse_Cable_Curl", "Reverse Cable Curl", .cable),
+            ex("Cable_Wrist_Curl", "Cable Wrist Curl", .cable)
+        ],
         .squat: [
             ex("Barbell_Squat", "Back Squat", .barbell, .squatRack),
             ex("Leg_Press", "Leg Press", .machine),
@@ -407,6 +446,7 @@ public enum ExerciseCatalog {
         case .rearDelt: ["Rear delts", "Upper back"]
         case .biceps: ["Biceps"]
         case .hammerCurl: ["Biceps", "Forearms"]
+        case .forearms: ["Forearms"]
         case .squat: ["Quads", "Glutes", "Core"]
         case .hinge: ["Hamstrings", "Glutes", "Lower back"]
         case .singleLeg: ["Quads", "Glutes"]
@@ -1180,7 +1220,7 @@ public struct WorkoutPlanner: Sendable {
         let lifter = LoadEstimator.Lifter(bodyMassKg: bodyMassKg, sex: sex, status: trainingStatus, age: age,
                                           anchorOneRepMaxKg: anchorOneRepMaxKg)
         let version = variant ?? Self.suggestedVariant(focus: focus, history: history)
-        let exerciseCount = Self.exerciseCount(minutes: minutes)
+        let exerciseCount = Self.exerciseCount(minutes: minutes, focus: focus)
         let slots = Self.orderedSlots(focus: focus, minutes: minutes, priority: prioritySlots, includeCore: includeCore,
                                       variant: version)
         var exercises: [PlannedExercise] = []
@@ -1219,7 +1259,8 @@ public struct WorkoutPlanner: Sendable {
         Self.capSessionVolume(&exercises, minutes: minutes, deload: deload)
         // Ramp sets first, so the time they take counts when fitting.
         addWarmUps(&exercises, minutes: minutes)
-        Self.fit(&exercises, minutes: minutes, style: style, warmUpMinutes: warmUpMinutes, deload: deload)
+        Self.fit(&exercises, minutes: minutes, style: style, warmUpMinutes: warmUpMinutes, deload: deload,
+                 pairSmallFirst: focus.armLiftBonus(minutes: minutes) > 0)
         // A muscle with a weekly target already has its sets; the others keep an earned set if time allows.
         let targeted = Set(muscleSetGoals.keys)
         earnedSets = earnedSets.filter { id, _ in
@@ -1373,7 +1414,7 @@ public struct WorkoutPlanner: Sendable {
             // so the session keeps its number of exercises.
             let before = base.count
             base.removeAll { $0 == .core }
-            if base.count < before, base.count < exerciseCount(minutes: minutes), !extras.isEmpty {
+            if base.count < before, base.count < exerciseCount(minutes: minutes, focus: focus), !extras.isEmpty {
                 base.append(extras.removeFirst())
             }
         }
@@ -1596,6 +1637,11 @@ public struct WorkoutPlanner: Sendable {
         return minutes <= 30 ? 4 : (minutes <= 45 ? 5 : 6)
     }
 
+    /// The same with the focus's extra arm lift (`WorkoutFocus.armLiftBonus`).
+    public static func exerciseCount(minutes: Int, focus: WorkoutFocus) -> Int {
+        exerciseCount(minutes: minutes) + focus.armLiftBonus(minutes: minutes)
+    }
+
     /// Working sets per exercise before a block week scales them and `fit`
     /// trims them. More weekly hard sets per muscle grow more muscle (dose-
     /// response, about 10+ sets/muscle/week: Schoenfeld, Ogborn & Krieger, J
@@ -1715,9 +1761,20 @@ public struct WorkoutPlanner: Sendable {
     /// with 2-3 sets each, mostly multi-joint and paired, are the efficient
     /// choices (Iversen et al., Sports Med 2021; ACSM position stand, Med
     /// Sci Sports Exerc 2026: 2-3 sets per exercise).
+    ///
+    /// `pairSmallFirst`: the session carries an extra arm lift
+    /// (`WorkoutFocus.armLiftBonus`), so its small lifts pair up before any
+    /// set is cut; otherwise trimming sets comes first, as above.
     static func fit(_ exercises: inout [PlannedExercise], minutes: Int, style: TrainingStyle = .balanced,
-                    warmUpMinutes: Int = 0, deload: Bool = false) {
+                    warmUpMinutes: Int = 0, deload: Bool = false, pairSmallFirst: Bool = false) {
         var triedPairing = exercises.contains { $0.supersetGroup != nil }
+        // With the extra arm lift, small lifts pair up before any set is cut (not in a deload,
+        // which is short anyway): a curl with a triceps extension, a raise with a curl. Paired
+        // sets of muscles that don't overlap keep the growth and take about 40% less time
+        // (Iversen et al., Sports Med 2021), while a set cut from a press or a row to make room
+        // for a curl is volume lost. The big lifts stay straight sets here; they pair only if
+        // the session still overruns (below).
+        var triedPairingSmall = !pairSmallFirst || triedPairing || deload
         // Sessions of 20 min or less (or with a warm-up taking a third of the time) keep more
         // exercises at 2 sets each instead of fewer at 3: more total sets in the time.
         let roomy = minutes > AbsFinisher.shortSessionMinutes && warmUpMinutes * 3 < minutes
@@ -1729,6 +1786,15 @@ public struct WorkoutPlanner: Sendable {
             return (cut, -exercises[index].sets)
         }
         while estimatedMinutes(exercises, style: style, warmUpMinutes: warmUpMinutes) > minutes {
+            if !triedPairingSmall {
+                triedPairingSmall = true
+                let big = exercises.filter { ExerciseCatalog.slot(for: $0.exerciseID)?.isCompound == true }
+                let small = exercises.filter { ExerciseCatalog.slot(for: $0.exerciseID)?.isCompound != true }
+                if small.count >= 2 {
+                    exercises = big + Supersets.pair(exercises: small, style: style)
+                    continue
+                }
+            }
             let aboveFloor = exercises.indices.filter { exercises[$0].sets > setFloor(exercises[$0], deload: deload) }
             let trimmable = exercises.indices.filter { exercises[$0].sets > minimumSetsWhenShort }
             if let index = aboveFloor.reversed().min(by: { cutRank($0) < cutRank($1) }) {

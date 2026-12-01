@@ -118,7 +118,7 @@ struct CardioPlannerTests {
         #expect(CardioPlanner.recommendedKind(goals: strength) == .bike)
         #expect(CardioPlanner.recommendedKind(goals: health) == .inclineWalk)
         #expect(CardioPlanner.recommendedKind(goals: nil) == .inclineWalk)
-        #expect(EasyCardio(sessionsPerWeek: 1).title == "Easy ride · 30 min")
+        #expect(EasyCardio(sessionsPerWeek: 1).title == "Cardio · 30 min")
     }
 
     @Test func easyHalfHourFitsARestDay() {
@@ -170,7 +170,8 @@ struct CardioPlannerTests {
         let wednesday = try #require(CardioPlanner.today(slots: fixed, doneSlots: [], doneToday: false, weekday: 4, goals: muscle,
                                                          lowRecovery: false, liftedHeavyLowerToday: false,
                                                          strainRange: TrainingDayPlanner.restDayRange))
-        #expect(wednesday.title == "Easy ride · 30 min")
+        #expect(wednesday.title == "Cardio · 30 min")
+        #expect(wednesday.detail.contains("an easy ride"))
         #expect(wednesday.minutes == 30)
         // Not today's day, already done, or done today: no row.
         #expect(CardioPlanner.today(slots: fixed, doneSlots: [], doneToday: false, weekday: 3, goals: muscle,
@@ -183,7 +184,7 @@ struct CardioPlannerTests {
         let low = try #require(CardioPlanner.today(slots: fixed, doneSlots: [], doneToday: false, weekday: 4, goals: muscle,
                                                    lowRecovery: true, liftedHeavyLowerToday: false))
         #expect(low.minutes == 15)
-        #expect(low.title == "Easy ride · 15 min")
+        #expect(low.title == "Cardio · 15 min")
         #expect(low.detail.hasPrefix("Recovery is low"))
         // A strain range 30 minutes would pass also shortens it.
         let tight = try #require(CardioPlanner.today(slots: fixed, doneSlots: [], doneToday: false, weekday: 4, goals: muscle,
@@ -196,7 +197,8 @@ struct CardioPlannerTests {
                         CardioPlanner.Slot(index: 1, weekday: nil, kind: .row, minutes: 30)]
         let any = try #require(CardioPlanner.today(slots: flexible, doneSlots: [0], doneToday: false, weekday: 3, goals: muscle,
                                                    lowRecovery: false, liftedHeavyLowerToday: true))
-        #expect(any.title == "Easy row · 30 min")
+        #expect(any.title == "Cardio · 30 min")
+        #expect(any.detail.contains("an easy row"))
         #expect(any.detail.hasPrefix("Any day this week."))
         // Strength goal after a heavy lower session today: another day.
         #expect(CardioPlanner.today(slots: flexible, doneSlots: [], doneToday: false, weekday: 3, goals: strength,

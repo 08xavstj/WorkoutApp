@@ -187,6 +187,8 @@ private struct DayStrainGauge: View {
 /// none (no Start button here: the primary card above has it).
 private struct TodayActivityRows: View {
     @Environment(DailyMetricsModel.self) private var metrics
+    /// Logged sessions, to open a lift's page from its row.
+    @Query(sort: \WorkoutSession.startedAt, order: .reverse) private var sessions: [WorkoutSession]
     @ScaledMetric(relativeTo: .body) private var badgeSize: CGFloat = 40
 
     var body: some View {
@@ -210,6 +212,16 @@ private struct TodayActivityRows: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint("Shows its map, heart rate and splits")
+                } else if let start = item.sessionStart,
+                          let session = sessions.first(where: { abs($0.startedAt.timeIntervalSince(start)) < 1 && !$0.isActive }) {
+                    // A logged lift opens its page: sets, heart rate and zones.
+                    NavigationLink {
+                        WorkoutDetailView(session: session)
+                    } label: {
+                        row(item)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Shows its sets, heart rate and zones")
                 } else {
                     row(item)
                 }

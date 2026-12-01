@@ -154,7 +154,7 @@ public enum PainGuard {
         case .verticalPull: return [.shoulder, .elbow]
         case .horizontalRow: return []
         case .rearDelt: return []
-        case .biceps, .hammerCurl: return [.elbow, .wrist]
+        case .biceps, .hammerCurl, .forearms: return [.elbow, .wrist]
         case .squat: return [.knee, .hip]
         case .hinge: return [.lowerBack, .hip]
         case .singleLeg: return [.knee, .hip, .ankle]

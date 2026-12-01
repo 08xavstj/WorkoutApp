@@ -206,6 +206,9 @@ public enum LoadEstimator {
         "Barbell_Curl": 1.0, "Dumbbell_Bicep_Curl": 0.45, "EZ-Bar_Curl": 1.0, "Machine_Bicep_Curl": 1.0,
         // Hammer curl (reference: dumbbell, per hand; the rope is held in both hands).
         "Hammer_Curls": 1.0, "Cable_Hammer_Curls_-_Rope_Attachment": 1.8,
+        // Forearms (reference: dumbbell reverse curl, per hand; the cable bar is held in both hands).
+        "Standing_Dumbbell_Reverse_Curl": 1.0, "Seated_Dumbbell_Palms-Up_Wrist_Curl": 1.0,
+        "Reverse_Cable_Curl": 2.0, "Cable_Wrist_Curl": 2.0,
         // Squat (reference: back squat). Leg press sled loads run well above
         // the squat (no trunk to stabilise); 1.6 is the conservative end.
         "Barbell_Squat": 1.0, "Leg_Press": 1.6, "Goblet_Squat": 0.3, "Dumbbell_Squat": 0.3,
@@ -254,6 +257,7 @@ public enum LoadEstimator {
         .rearDelt: [(.horizontalRow, 0.4)],
         .biceps: [(.horizontalRow, 0.4), (.verticalPull, 0.4)],
         .hammerCurl: [(.biceps, 0.45)],
+        .forearms: [(.biceps, 0.3)],
         .squat: [(.hinge, 0.9)],
         .hinge: [(.squat, 0.9)],
         .singleLeg: [(.squat, 0.5)],
@@ -293,6 +297,7 @@ public enum LoadEstimator {
         // has a number instead of "pick a weight". Low end on purpose.
         case .lateralRaise: male = [0.06, 0.09, 0.12, 0.15]
         case .hammerCurl: male = [0.1, 0.14, 0.18, 0.22]
+        case .forearms: male = [0.06, 0.09, 0.12, 0.15]   // reverse and wrist curls: well under a curl
         case .triceps: male = [0.2, 0.3, 0.4, 0.5]
         case .rearDelt: male = [0.2, 0.3, 0.4, 0.5]
         case .chestFly: male = [0.2, 0.3, 0.4, 0.5]
